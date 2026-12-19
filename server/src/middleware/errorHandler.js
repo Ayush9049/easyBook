@@ -5,7 +5,7 @@ export default function errorHandler(err, _req, res, _next) {
 
   if (err.code === 11000) {
     statusCode = 409;
-    message = 'This time slot is already booked.';
+    message = 'This bay is already reserved for the selected date and time slot.';
     code = undefined;
   } else if (err.name === 'CastError') {
     statusCode = 400;

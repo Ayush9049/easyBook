@@ -29,8 +29,8 @@ export const listBookings = asyncHandler(async (req, res) => {
 
 export const getAvailability = asyncHandler(async (req, res) => {
   const { date } = req.query;
-  if (!date) {
-    throw new ApiError(400, 'date query parameter is required');
+  if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(String(date))) {
+    throw new ApiError(400, 'date query parameter is required in YYYY-MM-DD format');
   }
 
   const activeBookings = await Booking.find({
@@ -161,9 +161,13 @@ export const cancelBooking = asyncHandler(async (req, res) => {
     throw new ApiError(404, 'Booking not found');
   }
 
-  const isOwner = booking.user.toString() === req.user.id;
+  const isOwner = Boolean(booking.user && booking.user.toString() === req.user.id);
   if (req.user.role !== 'admin' && !isOwner) {
     throw new ApiError(403, 'Forbidden: you can only cancel your own bookings.');
+  }
+
+  if (booking.status === 'cancelled') {
+    throw new ApiError(400, 'Booking is already cancelled.');
   }
 
   booking.status = 'cancelled';

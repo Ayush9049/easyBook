@@ -70,3 +70,9 @@ test('buildBookingConfirmationEmail includes slot, bay, service, and price detai
   assert.match(mail.text, /₹1,499/);
   assert.match(mail.html, /2026-12-18/);
 });
+
+test('GET /api/bookings/availability validates YYYY-MM-DD date format', async () => {
+  const res = await request(app).get('/api/bookings/availability?date=invalid');
+  assert.equal(res.statusCode, 400);
+  assert.equal(res.body.success, false);
+});
