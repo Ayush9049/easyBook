@@ -9,21 +9,34 @@ import errorHandler from './middleware/errorHandler.js';
 
 const app = express();
 
-const allowedOrigins = (process.env.CLIENT_URL || 'http://localhost:5173')
+const allowedOriginPatterns = (process.env.CLIENT_URL || 'http://localhost:5173')
   .split(',')
   .map((origin) => origin.trim().replace(/\/+$/, ''))
-  .filter(Boolean);
+  .filter(Boolean)
+  .map((pattern) => {
+    if (!pattern.includes('*')) return pattern;
+    const escaped = pattern.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*');
+    return new RegExp(`^${escaped}$`);
+  });
 
-app.use(
-  cors({
-    origin(origin, callback) {
-      if (!origin || allowedOrigins.includes(origin.replace(/\/+$/, ''))) {
-        return callback(null, true);
-      }
-      return callback(new Error('Not allowed by CORS'));
-    },
-  })
-);
+function isOriginAllowed(origin) {
+  if (!origin) return true;
+  const clean = origin.replace(/\/+$/, '');
+  return allowedOriginPatterns.some((entry) =>
+    entry instanceof RegExp ? entry.test(clean) : entry === clean
+  );
+}
+
+const corsOptions = {
+  origin(origin, callback) {
+    return callback(null, isOriginAllowed(origin));
+  },
+  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization'],
+};
+
+app.use(cors(corsOptions));
+app.options('*', cors(corsOptions));
 app.use(express.json());
 
 app.get('/', (_req, res) => {
