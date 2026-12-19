@@ -1,0 +1,110 @@
+export const SAMPLE_SLOTS = [
+  '09:00',
+  '10:00',
+  '11:00',
+  '12:00',
+  '14:00',
+  '15:00',
+  '16:00',
+  '17:00',
+];
+
+export const SAMPLE_BAYS = ['Bay 1', 'Bay 2', 'Bay 3', 'Bay 4'];
+
+export const SAMPLE_SERVICES = [
+  {
+    _id: 'svc-1',
+    title: 'Full Synthetic Oil & Filter Change',
+    category: 'Maintenance',
+    description: 'Complete engine oil flush, OEM filter replacement, and fluid top-up.',
+    durationMinutes: 45,
+    price: 1499,
+    isActive: true,
+  },
+  {
+    _id: 'svc-2',
+    title: 'Brake Pad & Rotor Inspection',
+    category: 'Brakes & Tires',
+    description: 'Front and rear brake pad thickness check, rotor measurement, and caliper test.',
+    durationMinutes: 60,
+    price: 899,
+    isActive: true,
+  },
+  {
+    _id: 'svc-3',
+    title: '60-Point Comprehensive Service',
+    category: 'Maintenance',
+    description: 'Multi-point mechanical, suspension, belt, and safety inspection.',
+    durationMinutes: 90,
+    price: 2999,
+    isActive: true,
+  },
+  {
+    _id: 'svc-4',
+    title: 'Wheel Alignment & Balancing',
+    category: 'Brakes & Tires',
+    description: '4-wheel laser alignment and tire balancing for smooth highway handling.',
+    durationMinutes: 60,
+    price: 1299,
+    isActive: true,
+  },
+  {
+    _id: 'svc-5',
+    title: 'AC Cooling & Cabin Filter Service',
+    category: 'Diagnostics',
+    description: 'Refrigerant pressure check, evaporator cleaning, and cabin air filter swap.',
+    durationMinutes: 45,
+    price: 1199,
+    isActive: true,
+  },
+  {
+    _id: 'svc-6',
+    title: 'Battery & OBD-II Diagnostics',
+    category: 'Diagnostics',
+    description: 'Alternator load test, battery health report, and engine fault code scan.',
+    durationMinutes: 30,
+    price: 599,
+    isActive: true,
+  },
+];
+
+const today = new Date().toISOString().split('T')[0];
+
+export const SAMPLE_BOOKINGS = [
+  {
+    _id: 'bkg-1',
+    service: SAMPLE_SERVICES[0],
+    customerName: 'Aarav Mehta',
+    customerEmail: 'aarav@example.com',
+    vehicleInfo: '2022 Honda Civic — MH12AB4821',
+    date: today,
+    timeSlot: '10:00',
+    bay: 'Bay 1',
+    notes: 'Check tire pressure as well.',
+    status: 'confirmed',
+  },
+  {
+    _id: 'bkg-2',
+    service: SAMPLE_SERVICES[1],
+    customerName: 'Priya Sharma',
+    customerEmail: 'priya@example.com',
+    vehicleInfo: '2021 Hyundai Creta — DL08CX9910',
+    date: today,
+    timeSlot: '14:00',
+    bay: 'Bay 2',
+    notes: 'Slight squeak when braking at low speeds.',
+    status: 'pending',
+  },
+  {
+    _id: 'bkg-3',
+    service: SAMPLE_SERVICES[5],
+    customerName: 'Rohan Verma',
+    customerEmail: 'rohan@example.com',
+    vehicleInfo: '2020 Toyota Corolla — KA03MN1122',
+    date: today,
+    timeSlot: '11:00',
+    bay: 'Bay 1',
+    notes: '',
+    status: 'cancelled',
+  },
+];
