@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { CalendarCheck2, Clock } from 'lucide-react';
-import { formatCurrency } from '../utils/dateUtils.js';
+import { formatCurrency, formatDuration } from '../utils/dateUtils.js';
 import GlowCard from './GlowCard.jsx';
 
 export default function BookingForm({
@@ -158,7 +158,7 @@ export default function BookingForm({
               <span className="muted" style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
                 <Clock size={13} /> Service Timing
               </span>
-              <span style={{ fontWeight: 600 }}>{service.durationMinutes} min</span>
+              <span style={{ fontWeight: 600 }}>{formatDuration(service.durationMinutes)}</span>
             </div>
 
             <div

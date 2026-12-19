@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { Clock, ArrowRight } from 'lucide-react';
-import { formatCurrency } from '../utils/dateUtils.js';
+import { formatCurrency, formatDuration } from '../utils/dateUtils.js';
 import GlowCard from './GlowCard.jsx';
 
 export default function ServiceCard({ service, onBookClick }) {
@@ -12,7 +12,7 @@ export default function ServiceCard({ service, onBookClick }) {
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px' }}>
           <span className="badge category">{category}</span>
           <span className="muted small" style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
-            <Clock size={13} /> {service.durationMinutes} min
+            <Clock size={13} /> {formatDuration(service.durationMinutes)}
           </span>
         </div>
 

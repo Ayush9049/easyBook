@@ -16,6 +16,13 @@ test('createServiceSchema validates and coerces valid vehicle service payloads',
   assert.equal(parsed.durationMinutes, 45);
   assert.equal(parsed.price, 65);
   assert.equal(parsed.isActive, true);
+
+  const multiHour = createServiceSchema.parse({
+    title: 'Full Engine Overhaul',
+    durationMinutes: 720,
+    price: 8500,
+  });
+  assert.equal(multiHour.durationMinutes, 720);
 });
 
 test('POST /api/services requires authentication', async () => {

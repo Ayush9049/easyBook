@@ -8,10 +8,19 @@ function formatPriceINR(amount) {
   return `₹${Number(amount).toLocaleString('en-IN', { maximumFractionDigits: 0 })}`;
 }
 
+function formatDuration(minutes) {
+  const total = Number(minutes) || 0;
+  if (total < 60) return `${total} min`;
+  const hrs = Math.floor(total / 60);
+  const mins = total % 60;
+  const hrLabel = hrs === 1 ? 'hr' : 'hrs';
+  return mins > 0 ? `${hrs} ${hrLabel} ${mins} min` : `${hrs} ${hrLabel}`;
+}
+
 export function buildBookingConfirmationEmail(booking) {
   const serviceTitle = booking.service?.title || 'Vehicle Service';
   const duration = booking.service?.durationMinutes
-    ? `${booking.service.durationMinutes} min`
+    ? formatDuration(booking.service.durationMinutes)
     : 'Standard';
   const price = formatPriceINR(booking.service?.price);
   const bay = booking.bay || 'Assigned Bay';

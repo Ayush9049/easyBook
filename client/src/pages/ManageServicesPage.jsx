@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Plus, Trash2, Power } from 'lucide-react';
 import { useServices } from '../hooks/useServices.js';
 import { useDemo } from '../context/DemoContext.jsx';
-import { formatCurrency } from '../utils/dateUtils.js';
+import { formatCurrency, formatDuration } from '../utils/dateUtils.js';
 import AlertMessage from '../components/AlertMessage.jsx';
 import GlowCard from '../components/GlowCard.jsx';
 
@@ -10,7 +10,8 @@ const INITIAL_FORM = {
   title: '',
   category: 'Maintenance',
   description: '',
-  durationMinutes: 45,
+  durationValue: 45,
+  durationUnit: 'minutes',
   price: 999,
 };
 
@@ -32,13 +33,22 @@ export default function ManageServicesPage() {
       return;
     }
 
+    const rawDuration = Number(form.durationValue);
+    const durationMinutes =
+      form.durationUnit === 'hours' ? Math.round(rawDuration * 60) : Math.round(rawDuration);
+
+    if (!Number.isFinite(durationMinutes) || durationMinutes < 15 || durationMinutes > 1440) {
+      setError('Duration must be between 15 minutes (0.25 hrs) and 24 hours.');
+      return;
+    }
+
     setSaving(true);
     try {
       await addService({
         title: form.title.trim(),
         category: form.category,
         description: form.description.trim(),
-        durationMinutes: Number(form.durationMinutes),
+        durationMinutes,
         price: Number(form.price),
         isActive: true,
       });
@@ -141,37 +151,58 @@ export default function ManageServicesPage() {
             </select>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
-            <div className="field-group">
-              <label className="field-label" htmlFor="svc-duration">
-                Duration (min)
-              </label>
+          <div className="field-group">
+            <label className="field-label" htmlFor="svc-duration">
+              Duration
+            </label>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 120px', gap: '8px' }}>
               <input
                 id="svc-duration"
                 type="number"
-                min={15}
-                max={480}
+                min={form.durationUnit === 'hours' ? 0.25 : 15}
+                max={form.durationUnit === 'hours' ? 24 : 1440}
+                step={form.durationUnit === 'hours' ? '0.25' : '5'}
                 className="field-input"
-                value={form.durationMinutes}
-                onChange={(e) => setForm((f) => ({ ...f, durationMinutes: e.target.value }))}
+                value={form.durationValue}
+                onChange={(e) => setForm((f) => ({ ...f, durationValue: e.target.value }))}
                 required
               />
+              <select
+                aria-label="Duration unit"
+                className="field-input"
+                value={form.durationUnit}
+                onChange={(e) => {
+                  const nextUnit = e.target.value;
+                  setForm((f) => {
+                    if (f.durationUnit === nextUnit) return f;
+                    const current = Number(f.durationValue) || 0;
+                    const converted =
+                      nextUnit === 'hours'
+                        ? Number((current / 60).toFixed(2))
+                        : Math.round(current * 60);
+                    return { ...f, durationUnit: nextUnit, durationValue: converted };
+                  });
+                }}
+              >
+                <option value="minutes">Minutes</option>
+                <option value="hours">Hours</option>
+              </select>
             </div>
+          </div>
 
-            <div className="field-group">
-              <label className="field-label" htmlFor="svc-price">
-                Price (₹)
-              </label>
-              <input
-                id="svc-price"
-                type="number"
-                min={0}
-                className="field-input"
-                value={form.price}
-                onChange={(e) => setForm((f) => ({ ...f, price: e.target.value }))}
-                required
-              />
-            </div>
+          <div className="field-group">
+            <label className="field-label" htmlFor="svc-price">
+              Price (₹)
+            </label>
+            <input
+              id="svc-price"
+              type="number"
+              min={0}
+              className="field-input"
+              value={form.price}
+              onChange={(e) => setForm((f) => ({ ...f, price: e.target.value }))}
+              required
+            />
           </div>
 
           <div className="field-group">
@@ -211,7 +242,7 @@ export default function ManageServicesPage() {
                     </span>
                   </div>
                   <p className="muted small" style={{ marginTop: '4px' }}>
-                    {service.category || 'Maintenance'} · {service.durationMinutes} min · {formatCurrency(service.price)}
+                    {service.category || 'Maintenance'} · {formatDuration(service.durationMinutes)} · {formatCurrency(service.price)}
                   </p>
                 </div>
 

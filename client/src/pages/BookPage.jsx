@@ -4,7 +4,7 @@ import { ArrowLeft, CheckCircle2, Clock, LogIn, X } from 'lucide-react';
 import { useServices } from '../hooks/useServices.js';
 import { useBookings } from '../hooks/useBookings.js';
 import { useAuth } from '../context/AuthContext.jsx';
-import { formatCurrency, formatDateISO, formatReadableDate } from '../utils/dateUtils.js';
+import { formatCurrency, formatDateISO, formatDuration, formatReadableDate } from '../utils/dateUtils.js';
 import SlotPicker from '../components/SlotPicker.jsx';
 import DatePicker from '../components/DatePicker.jsx';
 import BookingForm from '../components/BookingForm.jsx';
@@ -122,7 +122,7 @@ export default function BookPage() {
         {service && (
           <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
             <span className="badge category">
-              <Clock size={12} /> {service.durationMinutes} min
+              <Clock size={12} /> {formatDuration(service.durationMinutes)}
             </span>
             <span className="badge confirmed">{formatCurrency(service.price)}</span>
           </div>
@@ -259,7 +259,7 @@ export default function BookPage() {
                 <>
                   <div className="confirm-row">
                     <span className="muted">Timing</span>
-                    <strong>{service.durationMinutes} min</strong>
+                    <strong>{formatDuration(service.durationMinutes)}</strong>
                   </div>
                   <div className="confirm-row">
                     <span className="muted">Total Price</span>
